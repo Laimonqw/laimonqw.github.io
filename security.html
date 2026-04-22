@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Безопасность — Wilitx Stars</title>
+<style>
+:root {
+  --bg: #0a0010;
+  --purple: #c05aff;
+  --pink: #e040fb;
+  --ag: linear-gradient(135deg, #b044f5, #e040fb, #cc44ff);
+  --bg-btn: linear-gradient(135deg, #a855f7, #d946ef, #c026d3);
+  --t1: #fff;
+  --t2: rgba(255,255,255,0.55);
+  --t3: rgba(255,255,255,0.28);
+  --bord: rgba(180,80,255,0.2);
+  --green: #22c55e;
+  --red: #ef4444;
+  --yellow: #facc15;
+  --blue: #3b82f6;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  background: var(--bg);
+  color: var(--t1);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+/* ─── Background effects ─── */
+.bg-wrap { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.orb { position: absolute; border-radius: 50%; filter: blur(70px); animation: orbFloat ease-in-out infinite alternate; }
+.orb1 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(168,85,247,0.22), transparent 70%); top: -180px; left: -120px; animation-duration: 16s; }
+.orb2 { width: 420px; height: 420px; background: radial-gradient(circle, rgba(217,70,239,0.18), transparent 70%); bottom: -140px; right: -100px; animation-duration: 20s; animation-delay: -8s; }
+.orb3 { width: 280px; height: 280px; background: radial-gradient(circle, rgba(192,60,255,0.14), transparent 70%); top: 40%; left: 30%; animation-duration: 12s; animation-delay: -4s; }
+@keyframes orbFloat { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(28px,18px) scale(1.1); } }
+
+/* ─── Canvas for particles ─── */
+#canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+/* ─── Layout ─── */
+.app { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 0 16px 60px; }
+
+/* ─── Header ─── */
+.header {
+  padding: 40px 0 10px;
+  text-align: center;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--t2);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 24px;
+  transition: color 0.2s;
+}
+.back-link:hover { color: var(--pink); }
+
+.shield-icon {
+  font-size: 72px;
+  line-height: 1;
+  margin-bottom: 18px;
+  animation: shieldPulse 3s ease-in-out infinite;
+}
+@keyframes shieldPulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 12px rgba(34,197,94,0.35)); }
+  50% { transform: scale(1.06); filter: drop-shadow(0 0 28px rgba(34,197,94,0.6)) drop-shadow(0 0 50px rgba(34,197,94,0.2)); }
+}
+
+.h1 {
+  font-size: clamp(28px, 7vw, 42px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.8px;
+  margin-bottom: 12px;
+}
+.h1 em {
+  font-style: normal;
+  background: var(--ag);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.sub {
+  font-size: 15px;
+  color: var(--t2);
+  line-height: 1.65;
+  max-width: 600px;
+  margin: 0 auto 30px;
+}
+
+/* ─── Glass card ─── */
+.glass {
+  position: relative;
+  overflow: hidden;
+  background: rgba(28,0,45,0.55);
+  border: 1px solid var(--bord);
+  border-radius: 20px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.08) inset;
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s;
+}
+.glass::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 5%, rgba(210,130,255,0.4) 40%, rgba(230,110,255,0.45) 60%, transparent 95%);
+}
+.glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(150deg, rgba(170,80,255,0.1) 0%, transparent 45%, rgba(220,60,255,0.05) 100%);
+}
+@supports not (backdrop-filter: blur(1px)) { .glass { background: rgba(28,0,45,0.97); } }
+
+.lift { transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.35s; }
+.lift:hover { transform: translateY(-3px) scale(1.01); box-shadow: 0 16px 48px rgba(180,0,255,0.2); }
+
+/* ─── Stats bar ─── */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  padding: 20px 16px;
+  text-align: center;
+}
+
+.stat-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+.stat-num {
+  font-size: 28px;
+  font-weight: 800;
+  background: var(--ag);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.5px;
+}
+.stat-label { font-size: 11px; color: var(--t3); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* ─── Section titles ─── */
+.sec-title {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 36px 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sec-title em {
+  font-style: normal;
+  background: var(--ag);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.sec-title-icon { font-size: 24px; }
+
+/* ─── Threat cards ─── */
+.threats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.threat-card {
+  padding: 22px 18px;
+  cursor: default;
+  position: relative;
+}
+.threat-card::after {
+  content: '';
+  position: absolute;
+  top: 12px; bottom: 12px; left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  opacity: 0.7;
+}
+.threat-card.high::after { background: var(--red); }
+.threat-card.medium::after { background: var(--yellow); }
+.threat-card.low::after { background: var(--blue); }
+
+.threat-icon { font-size: 32px; margin-bottom: 10px; display: block; }
+.threat-name {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  background: var(--ag);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.threat-desc { font-size: 12px; color: var(--t2); line-height: 1.6; }
+
+.threat-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  margin-top: 10px;
+  text-transform: uppercase;
+}
+.threat-badge.high { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+.threat-badge.medium { background: rgba(250,204,21,0.12); color: var(--yellow); border: 1px solid rgba(250,204,21,0.3); }
+.threat-badge.low { background: rgba(59,130,246,0.12); color: var(--blue); border: 1px solid rgba(59,130,246,0.3); }
+
+/* ─── Tips section ─── */
+.tips-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.tip-card {
+  padding: 18px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  cursor: default;
+}
+
+.tip-number {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--bg-btn);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(168,85,247,0.3);
+}
+
+.tip-content { flex: 1; }
+.tip-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.tip-desc { font-size: 12px; color: var(--t2); line-height: 1.6; }
+
+/* ─── Password checker ─── */
+.checker-card {
+  padding: 24px 20px;
+  margin-bottom: 28px;
+}
+
+.checker-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checker-input-wrap {
+  position: relative;
+  margin-bottom: 14px;
+}
+
+.checker-input {
+  width: 100%;
+  padding: 14px 48px 14px 16px;
+  background: rgba(10,0,20,0.6);
+  border: 1px solid var(--bord);
+  border-radius: 14px;
+  color: var(--t1);
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.checker-input::placeholder { color: var(--t3); }
+.checker-input:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(192,90,255,0.15);
+}
+
+.toggle-vis {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--t2);
+  cursor: pointer;
+  font-size: 18px;
+  padding: 4px;
+  transition: color 0.2s;
+}
+.toggle-vis:hover { color: var(--pink); }
+
+.strength-bar {
+  height: 6px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.strength-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.4s ease, background 0.4s;
+  width: 0%;
+}
+
+.strength-label {
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+}
+
+.strength-checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.check-item {
+  font-size: 12px;
+  color: var(--t3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.3s;
+}
+.check-item.pass { color: var(--green); }
+.check-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--t3);
+  transition: background 0.3s, box-shadow 0.3s;
+  flex-shrink: 0;
+}
+.check-item.pass .check-dot { background: var(--green); box-shadow: 0 0 8px rgba(34,197,94,0.5); }
+
+/* ─── Quiz section ─── */
+.quiz-card {
+  padding: 24px 20px;
+  margin-bottom: 28px;
+}
+
+.quiz-question {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.quiz-opt {
+  padding: 14px 16px;
+  background: rgba(10,0,20,0.4);
+  border: 1px solid var(--bord);
+  border-radius: 14px;
+  color: var(--t1);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.3s, background 0.3s, transform 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.quiz-opt:hover {
+  border-color: var(--purple);
+  background: rgba(168,85,247,0.08);
+  transform: translateX(4px);
+}
+.quiz-opt.correct {
+  border-color: var(--green);
+  background: rgba(34,197,94,0.1);
+}
+.quiz-opt.wrong {
+  border-color: var(--red);
+  background: rgba(239,68,68,0.1);
+}
+.quiz-opt[disabled] { pointer-events: none; }
+
+.quiz-opt-letter {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(168,85,247,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--purple);
+  flex-shrink: 0;
+}
+
+.quiz-result {
+  font-size: 13px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  display: none;
+  line-height: 1.5;
+}
+.quiz-result.show { display: block; }
+.quiz-result.correct-result { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.25); color: var(--green); }
+.quiz-result.wrong-result { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); color: #fca5a5; }
+
+.quiz-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.quiz-counter { font-size: 12px; color: var(--t3); }
+
+.quiz-btn {
+  padding: 10px 20px;
+  background: var(--bg-btn);
+  border: none;
+  border-radius: 100px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, opacity 0.3s;
+}
+.quiz-btn:hover { transform: scale(1.04); }
+.quiz-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+/* ─── Checklist ─── */
+.checklist {
+  margin-bottom: 28px;
+}
+
+.check-row {
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid rgba(180,80,255,0.08);
+  cursor: pointer;
+  transition: background 0.2s;
+  border-radius: 0;
+}
+.check-row:first-child { border-radius: 20px 20px 0 0; }
+.check-row:last-child { border-radius: 0 0 20px 20px; border-bottom: none; }
+.check-row:only-child { border-radius: 20px; }
+.check-row:hover { background: rgba(168,85,247,0.06); }
+
+.check-box {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 2px solid rgba(180,80,255,0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.3s, border-color 0.3s;
+  font-size: 12px;
+  color: transparent;
+}
+.check-row.done .check-box {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(34,197,94,0.4);
+}
+
+.check-text {
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.3s;
+}
+.check-row.done .check-text { color: var(--t3); text-decoration: line-through; }
+
+.check-progress {
+  text-align: center;
+  padding: 14px;
+  font-size: 13px;
+  color: var(--t2);
+}
+.check-progress strong {
+  background: var(--ag);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Footer ─── */
+.footer {
+  text-align: center;
+  padding: 40px 0 20px;
+  font-size: 12px;
+  color: var(--t3);
+}
+.footer a { color: var(--purple); text-decoration: none; }
+.footer a:hover { text-decoration: underline; }
+
+/* ─── Animations ─── */
+.fade-in {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 500px) {
+  .stats-bar { grid-template-columns: 1fr 1fr; }
+  .threats-grid { grid-template-columns: 1fr; }
+  .strength-checks { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<div class="bg-wrap">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<div class="app">
+
+  <!-- Header -->
+  <div class="header fade-in">
+    <a href="index.html" class="back-link">← На главную</a>
+    <div class="shield-icon">🛡️</div>
+    <h1 class="h1">Кибер<em>безопасность</em></h1>
+    <p class="sub">Защити себя в цифровом мире. Узнай об угрозах, проверь свой пароль и пройди тест на знание основ безопасности в интернете.</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar fade-in">
+    <div class="stat-card glass lift">
+      <span class="stat-icon">⚠️</span>
+      <div class="stat-num" data-count="2200">0</div>
+      <div class="stat-label">Кибератак в день</div>
+    </div>
+    <div class="stat-card glass lift">
+      <span class="stat-icon">💰</span>
+      <div class="stat-num" data-count="4500000">0</div>
+      <div class="stat-label">$ Средний ущерб</div>
+    </div>
+    <div class="stat-card glass lift">
+      <span class="stat-icon">📧</span>
+      <div class="stat-num" data-count="91">0</div>
+      <div class="stat-label">% Атак через email</div>
+    </div>
+    <div class="stat-card glass lift">
+      <span class="stat-icon">🔑</span>
+      <div class="stat-num" data-count="80">0</div>
+      <div class="stat-label">% Взломов — слабые пароли</div>
+    </div>
+  </div>
+
+  <!-- Threats -->
+  <h2 class="sec-title fade-in"><span class="sec-title-icon">🚨</span> <em>Основные угрозы</em></h2>
+  <div class="threats-grid fade-in">
+    <div class="threat-card glass lift high">
+      <span class="threat-icon">🎣</span>
+      <div class="threat-name">Фишинг</div>
+      <div class="threat-desc">Поддельные сайты и письма, которые крадут ваши логины, пароли и данные банковских карт. Всегда проверяйте URL.</div>
+      <span class="threat-badge high">Высокий риск</span>
+    </div>
+    <div class="threat-card glass lift high">
+      <span class="threat-icon">🦠</span>
+      <div class="threat-name">Вредоносное ПО</div>
+      <div class="threat-desc">Вирусы, трояны и шпионские программы, которые проникают через скачанные файлы, вложения и непроверенные сайты.</div>
+      <span class="threat-badge high">Высокий риск</span>
+    </div>
+    <div class="threat-card glass lift high">
+      <span class="threat-icon">🔐</span>
+      <div class="threat-name">Программы-вымогатели</div>
+      <div class="threat-desc">Шифруют ваши файлы и требуют выкуп. Регулярные бэкапы — лучшая защита от этой угрозы.</div>
+      <span class="threat-badge high">Высокий риск</span>
+    </div>
+    <div class="threat-card glass lift medium">
+      <span class="threat-icon">📡</span>
+      <div class="threat-name">Атаки на Wi-Fi</div>
+      <div class="threat-desc">Перехват данных в открытых Wi-Fi сетях. Используйте VPN и избегайте ввода паролей через публичный Wi-Fi.</div>
+      <span class="threat-badge medium">Средний риск</span>
+    </div>
+    <div class="threat-card glass lift medium">
+      <span class="threat-icon">🕵️</span>
+      <div class="threat-name">Социальная инженерия</div>
+      <div class="threat-desc">Манипуляции и обман для получения конфиденциальной информации. Злоумышленники могут выдавать себя за сотрудников банка или техподдержку.</div>
+      <span class="threat-badge medium">Средний риск</span>
+    </div>
+    <div class="threat-card glass lift low">
+      <span class="threat-icon">💉</span>
+      <div class="threat-name">SQL-инъекции</div>
+      <div class="threat-desc">Атака на базы данных веб-сайтов через вредоносные SQL-запросы. Угроза в основном для разработчиков и владельцев сайтов.</div>
+      <span class="threat-badge low">Технический риск</span>
+    </div>
+  </div>
+
+  <!-- Tips -->
+  <h2 class="sec-title fade-in"><span class="sec-title-icon">✅</span> <em>10 правил безопасности</em></h2>
+  <div class="tips-list fade-in">
+    <div class="tip-card glass lift">
+      <div class="tip-number">1</div>
+      <div class="tip-content">
+        <div class="tip-title">Используйте сложные пароли</div>
+        <div class="tip-desc">Минимум 12 символов, сочетание букв, цифр и спецсимволов. Никогда не используйте один пароль для разных сервисов.</div>
+      </div>
+    </div>
+    <div class="tip-card glass lift">
+      <div class="tip-number">2</div>
+      <div class="tip-content">
+        <div class="tip-title">Включите двухфакторную аутентификацию</div>
+        <div class="tip-desc">2FA добавляет дополнительный уровень защиты. Даже если пароль украден, аккаунт останется в безопасности.</div>
+      </div>
+    </div>
+    <div class="tip-card glass lift">
+      <div class="tip-number">3</div>
+      <div class="tip-content">
+        <div class="tip-title">Обновляйте программы</div>
+        <div class="tip-desc">Устанавливайте обновления ОС, браузера и приложений. Они закрывают известные уязвимости.</div>
+      </div>
+    </div>
+    <div class="tip-card glass lift">
+      <div class="tip-number">4</div>
+      <div class="tip-content">
+        <div class="tip-title">Не открывайте подозрительные ссылки</div>
+        <div class="tip-desc">Проверяйте URL перед вводом данных. Фишинговые сайты часто отличаются одной буквой от оригинала.</div>
+      </div>
+    </div>
+    <div class="tip-card glass lift">
+      <div class="tip-number">5</div>
+      <div class="tip-content">
+        <div class="tip-title">Делайте резервные копии</div>
+        <div class="tip-desc">Регулярно сохраняйте важные данные на внешний диск или в облако. Правило 3-2-1: 3 копии, 2 носителя, 1 вне дома.</div>
+      </div>
+    </div>
+    <div class="tip-card glass lift">
+      <div class="tip-number">6</div>
+      <div class="tip-content">
+        <div class="tip-title">Используйте VPN в публичных сетях</div>
+        <div class="tip-desc">VPN шифрует ваш трафик и защищает от перехвата данных в кафе, аэропортах и других общественных местах.</div>
+      </div>
+    </div>
+    <div class="tip-card glass lift">
+      <div class="tip-number">7</div>
+      <div class="tip-content">
+        <div class="tip-title">Проверяйте разрешения приложений</div>
+        <div class="tip-desc">Не давайте приложениям лишний доступ к камере, микрофону и контактам. Отзывайте ненужные разрешения.</div>
+      </div>
+    </div>
+    <div class="tip-card glass lift">
+      <div class="tip-number">8</div>
+      <div class="tip-content">
+        <div class="tip-title">Используйте менеджер паролей</div>
+        <div class="tip-desc">Храните пароли в защищённом менеджере (Bitwarden, 1Password). Это безопаснее, чем записывать их в блокноте.</div>
+      </div>
+    </div>
+    <div class="tip-card glass lift">
+      <div class="tip-number">9</div>
+      <div class="tip-content">
+        <div class="tip-title">Будьте осторожны в соцсетях</div>
+        <div class="tip-desc">Не публикуйте личные данные: адрес, номер телефона, паспорт. Злоумышленники используют их для мошенничества.</div>
+      </div>
+    </div>
+    <div class="tip-card glass lift">
+      <div class="tip-number">10</div>
+      <div class="tip-content">
+        <div class="tip-title">Установите антивирус</div>
+        <div class="tip-desc">Надёжный антивирус с актуальными базами — базовый уровень защиты от вредоносного ПО и сетевых атак.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password Checker -->
+  <h2 class="sec-title fade-in"><span class="sec-title-icon">🔒</span> <em>Проверка пароля</em></h2>
+  <div class="checker-card glass fade-in">
+    <div class="checker-title">🔑 Насколько надёжен ваш пароль?</div>
+    <div class="checker-input-wrap">
+      <input type="password" class="checker-input" id="passInput" placeholder="Введите пароль для проверки..." autocomplete="off">
+      <button class="toggle-vis" id="toggleVis" aria-label="Показать/скрыть пароль">👁️</button>
+    </div>
+    <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+    <div class="strength-label" id="strengthLabel"></div>
+    <div class="strength-checks" id="strengthChecks">
+      <div class="check-item" id="chkLen"><span class="check-dot"></span> Минимум 8 символов</div>
+      <div class="check-item" id="chkUpper"><span class="check-dot"></span> Заглавные буквы</div>
+      <div class="check-item" id="chkLower"><span class="check-dot"></span> Строчные буквы</div>
+      <div class="check-item" id="chkNum"><span class="check-dot"></span> Цифры</div>
+      <div class="check-item" id="chkSpec"><span class="check-dot"></span> Спецсимволы (!@#$)</div>
+      <div class="check-item" id="chkLen12"><span class="check-dot"></span> 12+ символов</div>
+    </div>
+  </div>
+
+  <!-- Quiz -->
+  <h2 class="sec-title fade-in"><span class="sec-title-icon">🧠</span> <em>Тест на знания</em></h2>
+  <div class="quiz-card glass fade-in" id="quizCard">
+    <div class="quiz-question" id="quizQuestion"></div>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-result" id="quizResult"></div>
+    <div class="quiz-nav">
+      <span class="quiz-counter" id="quizCounter"></span>
+      <button class="quiz-btn" id="quizNext" disabled>Далее →</button>
+    </div>
+  </div>
+
+  <!-- Checklist -->
+  <h2 class="sec-title fade-in"><span class="sec-title-icon">📋</span> <em>Чеклист безопасности</em></h2>
+  <div class="checklist glass fade-in" id="checklist">
+    <div class="check-row" data-i="0"><div class="check-box">✓</div><span class="check-text">Сменил(а) стандартные пароли</span></div>
+    <div class="check-row" data-i="1"><div class="check-box">✓</div><span class="check-text">Включил(а) 2FA на всех аккаунтах</span></div>
+    <div class="check-row" data-i="2"><div class="check-box">✓</div><span class="check-text">Обновил(а) ОС и браузер</span></div>
+    <div class="check-row" data-i="3"><div class="check-box">✓</div><span class="check-text">Установил(а) антивирус</span></div>
+    <div class="check-row" data-i="4"><div class="check-box">✓</div><span class="check-text">Настроил(а) резервное копирование</span></div>
+    <div class="check-row" data-i="5"><div class="check-box">✓</div><span class="check-text">Проверил(а) разрешения приложений</span></div>
+    <div class="check-row" data-i="6"><div class="check-box">✓</div><span class="check-text">Удалил(а) неиспользуемые аккаунты</span></div>
+    <div class="check-row" data-i="7"><div class="check-box">✓</div><span class="check-text">Использую менеджер паролей</span></div>
+  </div>
+  <div class="check-progress glass fade-in" id="checkProgress">Выполнено: <strong>0 из 8</strong></div>
+
+  <!-- Footer -->
+  <div class="footer fade-in">
+    <p>🛡️ Безопасность — Wilitx Stars · 2024</p>
+    <p style="margin-top:6px"><a href="index.html">← Вернуться на главную</a></p>
+  </div>
+
+</div>
+
+<script>
+/* ─── Particle canvas ─── */
+(function(){
+  const c = document.getElementById('canvas');
+  const ctx = c.getContext('2d');
+  let w, h, particles = [];
+
+  function resize() {
+    w = c.width = innerWidth;
+    h = c.height = innerHeight;
+  }
+  resize();
+  addEventListener('resize', resize);
+
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x = Math.random() * w;
+      this.y = Math.random() * h;
+      this.r = Math.random() * 1.5 + 0.3;
+      this.dx = (Math.random() - 0.5) * 0.3;
+      this.dy = (Math.random() - 0.5) * 0.3;
+      this.a = Math.random() * 0.4 + 0.1;
+    }
+    update() {
+      this.x += this.dx;
+      this.y += this.dy;
+      if (this.x < 0 || this.x > w || this.y < 0 || this.y > h) this.reset();
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(192,90,255,${this.a})`;
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < 60; i++) particles.push(new Particle());
+
+  function loop() {
+    ctx.clearRect(0, 0, w, h);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* ─── Scroll animations ─── */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+/* ─── Animated counters ─── */
+document.querySelectorAll('[data-count]').forEach(el => {
+  const target = +el.dataset.count;
+  const io = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) {
+      io.disconnect();
+      let start = 0;
+      const step = Math.ceil(target / 60);
+      const fmt = n => n >= 1000000 ? (n/1000000).toFixed(1)+'M' : n >= 1000 ? Math.round(n/1000)+'K' : n.toString();
+      function tick() {
+        start = Math.min(start + step, target);
+        el.textContent = fmt(start);
+        if (start < target) requestAnimationFrame(tick);
+      }
+      tick();
+    }
+  }, { threshold: 0.5 });
+  io.observe(el);
+});
+
+/* ─── Password checker ─── */
+const passInput = document.getElementById('passInput');
+const strengthFill = document.getElementById('strengthFill');
+const strengthLabel = document.getElementById('strengthLabel');
+const toggleVis = document.getElementById('toggleVis');
+
+toggleVis.addEventListener('click', () => {
+  const t = passInput.type === 'password' ? 'text' : 'password';
+  passInput.type = t;
+  toggleVis.textContent = t === 'password' ? '👁️' : '🙈';
+});
+
+passInput.addEventListener('input', () => {
+  const v = passInput.value;
+  const checks = {
+    chkLen: v.length >= 8,
+    chkUpper: /[A-ZА-ЯЁ]/.test(v),
+    chkLower: /[a-zа-яё]/.test(v),
+    chkNum: /[0-9]/.test(v),
+    chkSpec: /[^A-Za-zА-Яа-яЁё0-9]/.test(v),
+    chkLen12: v.length >= 12
+  };
+
+  Object.entries(checks).forEach(([id, pass]) => {
+    document.getElementById(id).classList.toggle('pass', pass);
+  });
+
+  const score = Object.values(checks).filter(Boolean).length;
+  const pct = Math.round((score / 6) * 100);
+  strengthFill.style.width = pct + '%';
+
+  let color, label;
+  if (v.length === 0) { color = 'transparent'; label = ''; }
+  else if (score <= 2) { color = '#ef4444'; label = '🔴 Слабый пароль'; }
+  else if (score <= 4) { color = '#facc15'; label = '🟡 Средний пароль'; }
+  else { color = '#22c55e'; label = '🟢 Надёжный пароль'; }
+
+  strengthFill.style.background = color;
+  strengthLabel.textContent = label;
+});
+
+/* ─── Quiz ─── */
+const quizData = [
+  {
+    q: 'Что такое фишинг?',
+    opts: ['Вид компьютерного вируса', 'Метод кражи данных через поддельные сайты', 'Программа для шифрования файлов', 'Тип межсетевого экрана'],
+    correct: 1,
+    explain: 'Фишинг — это метод социальной инженерии, при котором злоумышленники создают поддельные сайты или письма для кражи личных данных.'
+  },
+  {
+    q: 'Какой пароль из перечисленных наиболее надёжный?',
+    opts: ['password123', 'Qwerty!1', 'kX9#mL2$vR7@nQ4&', 'admin2024'],
+    correct: 2,
+    explain: 'Надёжный пароль содержит случайную комбинацию букв, цифр и спецсимволов, и имеет длину от 12 символов.'
+  },
+  {
+    q: 'Что делает двухфакторная аутентификация (2FA)?',
+    opts: ['Удваивает скорость интернета', 'Требует два пароля', 'Добавляет второй уровень проверки личности', 'Шифрует данные дважды'],
+    correct: 2,
+    explain: '2FA добавляет второй фактор проверки (SMS-код, приложение-аутентификатор) помимо пароля.'
+  },
+  {
+    q: 'Что нужно делать при получении подозрительного письма от «банка»?',
+    opts: ['Перейти по ссылке и проверить', 'Ответить на письмо с вопросом', 'Не переходить по ссылкам, связаться с банком напрямую', 'Переслать друзьям для проверки'],
+    correct: 2,
+    explain: 'Никогда не переходите по ссылкам в подозрительных письмах. Свяжитесь с банком по официальному номеру телефона.'
+  },
+  {
+    q: 'Зачем нужен VPN?',
+    opts: ['Ускорение интернета', 'Шифрование интернет-трафика и защита приватности', 'Блокировка вирусов', 'Увеличение памяти устройства'],
+    correct: 1,
+    explain: 'VPN (Virtual Private Network) шифрует ваш интернет-трафик и скрывает IP-адрес, защищая данные в публичных сетях.'
+  },
+  {
+    q: 'Что такое программа-вымогатель (ransomware)?',
+    opts: ['Антивирус', 'ПО, которое шифрует файлы и требует выкуп', 'Менеджер паролей', 'Расширение для браузера'],
+    correct: 1,
+    explain: 'Ransomware — вредоносное ПО, которое шифрует файлы жертвы и требует оплату за их расшифровку.'
+  }
+];
+
+let currentQ = 0, quizScore = 0, answered = false;
+const quizQuestion = document.getElementById('quizQuestion');
+const quizOptions = document.getElementById('quizOptions');
+const quizResult = document.getElementById('quizResult');
+const quizCounter = document.getElementById('quizCounter');
+const quizNext = document.getElementById('quizNext');
+
+function loadQuestion() {
+  answered = false;
+  quizNext.disabled = true;
+  quizResult.className = 'quiz-result';
+  const q = quizData[currentQ];
+  quizQuestion.textContent = q.q;
+  quizCounter.textContent = `${currentQ + 1} из ${quizData.length} · Счёт: ${quizScore}`;
+  quizOptions.innerHTML = '';
+  const letters = ['А', 'Б', 'В', 'Г'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.innerHTML = `<span class="quiz-opt-letter">${letters[i]}</span> ${opt}`;
+    btn.addEventListener('click', () => selectAnswer(i));
+    quizOptions.appendChild(btn);
+  });
+}
+
+function selectAnswer(i) {
+  if (answered) return;
+  answered = true;
+  const q = quizData[currentQ];
+  const btns = quizOptions.querySelectorAll('.quiz-opt');
+  btns.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === q.correct) b.classList.add('correct');
+    if (idx === i && i !== q.correct) b.classList.add('wrong');
+  });
+
+  if (i === q.correct) {
+    quizScore++;
+    quizResult.className = 'quiz-result show correct-result';
+    quizResult.textContent = '✅ Правильно! ' + q.explain;
+  } else {
+    quizResult.className = 'quiz-result show wrong-result';
+    quizResult.textContent = '❌ Неправильно. ' + q.explain;
+  }
+  quizCounter.textContent = `${currentQ + 1} из ${quizData.length} · Счёт: ${quizScore}`;
+  quizNext.disabled = false;
+
+  if (currentQ === quizData.length - 1) {
+    quizNext.textContent = 'Результат';
+  }
+}
+
+quizNext.addEventListener('click', () => {
+  currentQ++;
+  if (currentQ < quizData.length) {
+    loadQuestion();
+  } else {
+    showFinalResult();
+  }
+});
+
+function showFinalResult() {
+  quizOptions.innerHTML = '';
+  quizResult.className = 'quiz-result show correct-result';
+  const pct = Math.round((quizScore / quizData.length) * 100);
+  let grade;
+  if (pct >= 80) grade = '🏆 Отлично! Вы хорошо разбираетесь в кибербезопасности!';
+  else if (pct >= 50) grade = '👍 Неплохо, но есть над чем поработать.';
+  else grade = '📚 Рекомендуем изучить основы кибербезопасности подробнее.';
+  quizQuestion.textContent = `Ваш результат: ${quizScore} из ${quizData.length} (${pct}%)`;
+  quizResult.textContent = grade;
+  quizNext.textContent = 'Пройти заново';
+  quizNext.disabled = false;
+  quizNext.onclick = () => { currentQ = 0; quizScore = 0; quizNext.textContent = 'Далее →'; quizNext.onclick = null; quizNext.addEventListener('click', handleNext); loadQuestion(); };
+}
+
+function handleNext() {
+  currentQ++;
+  if (currentQ < quizData.length) loadQuestion();
+  else showFinalResult();
+}
+
+loadQuestion();
+
+/* ─── Checklist ─── */
+const checkRows = document.querySelectorAll('.check-row');
+const checkProgress = document.getElementById('checkProgress');
+let checked = JSON.parse(localStorage.getItem('securityChecklist') || '[]');
+
+function updateChecklist() {
+  checkRows.forEach(row => {
+    const i = +row.dataset.i;
+    row.classList.toggle('done', checked.includes(i));
+  });
+  const count = checked.length;
+  checkProgress.innerHTML = `Выполнено: <strong>${count} из ${checkRows.length}</strong>`;
+  localStorage.setItem('securityChecklist', JSON.stringify(checked));
+}
+
+checkRows.forEach(row => {
+  row.addEventListener('click', () => {
+    const i = +row.dataset.i;
+    if (checked.includes(i)) checked = checked.filter(x => x !== i);
+    else checked.push(i);
+    updateChecklist();
+  });
+});
+
+updateChecklist();
+</script>
+</body>
+</html>
