@@ -9,10 +9,10 @@
 
 <style>
 :root{
-  --bg:#0b000c;
-  --card:#160018;
-  --pink:#ff4fff;
-  --purple:#8f3cff;
+  --bg:#ffffff;
+  --card:#fff5f5;
+  --pink:#dc2626;
+  --purple:#b91c1c;
 }
 
 *{box-sizing:border-box}
@@ -21,7 +21,7 @@ body{
   margin:0;
   font-family:Inter,sans-serif;
   background:var(--bg);
-  color:white;
+  color:#1a0000;
 }
 
 /* ---------- HEADER ---------- */
@@ -35,8 +35,8 @@ body{
   gap:10px;
   padding:10px 22px;
   border-radius:40px;
-  background:linear-gradient(90deg,#ff4fff33,#8f3cff33);
-  border:1px solid #ffffff22;
+  background:linear-gradient(90deg,rgba(220,38,38,0.2),rgba(220,38,38,0.12));
+  border:1px solid rgba(220,38,38,0.22);
 }
 .logo span{
   font-weight:700;
@@ -57,7 +57,7 @@ body{
 }
 .title p{
   font-size:14px;
-  color:#d9baff;
+  color:#5a0000;
 }
 
 /* ---------- PACKS ---------- */
@@ -71,7 +71,7 @@ body{
   background:var(--card);
   border-radius:18px;
   padding:18px;
-  border:1px solid #ffffff14;
+  border:1px solid rgba(220,38,38,0.18);
   display:flex;
   justify-content:space-between;
   align-items:center;
@@ -94,7 +94,7 @@ body{
 .pack-left span{
   display:block;
   font-size:13px;
-  color:#d9baff;
+  color:#5a0000;
 }
 
 .pack-price{
@@ -111,11 +111,11 @@ body{
   padding:16px;
   border-radius:50px;
   background:linear-gradient(90deg,var(--pink),var(--purple));
-  color:white;
+  color:#ffffff;
   font-weight:700;
   text-decoration:none;
   text-align:center;
-  box-shadow:0 0 25px #ff4fff88;
+  box-shadow:0 0 25px rgba(220,38,38,0.55);
   transition:.25s;
 }
 .buy-btn:active{transform:scale(.96)}
@@ -126,15 +126,15 @@ body{
   bottom:0;
   left:0;
   right:0;
-  background:#120013;
-  border-top:1px solid #ffffff14;
+  background:#ffffff;
+  border-top:1px solid rgba(220,38,38,0.18);
   display:flex;
 }
 .bottom-nav a{
   flex:1;
   padding:14px 0;
   text-align:center;
-  color:#d9baff;
+  color:#5a0000;
   text-decoration:none;
   font-size:14px;
 }
